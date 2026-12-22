@@ -1,9 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>For You 💗</title>
+  <script>
+    if (new URLSearchParams(location.search).get('skipIntro') === '1') {
+      document.documentElement.classList.add('skip-intro');
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=DM+Serif+Display:ital@0;1&family=Mali:wght@400;600&display=swap" rel="stylesheet">
@@ -14,8 +19,14 @@
       --bg:#ffffff; --radius:22px; --shadow:0 10px 30px rgba(255,126,182,.15);
     }
 
+    *{box-sizing:border-box}
+
     body{ margin:0; font-family:"DM Sans", system-ui; background:var(--bg); color:var(--ink); }
     body.no-scroll{ overflow:hidden; }
+    html.skip-intro .intro{ display:none; }
+    html.skip-intro body{ opacity:0; animation:fadeInBody 1.2s ease forwards; }
+    html.skip-intro body.no-scroll{ overflow:auto; }
+    @keyframes fadeInBody{ from{opacity:0} to{opacity:1} }
 
     .container{width:min(1100px,92vw);margin:0 auto;}
     section{padding:64px 0}
@@ -72,14 +83,23 @@
     @keyframes floatUp{0%{transform:translateY(12px) rotate(45deg);opacity:.15}100%{transform:translateY(-120vh) rotate(45deg);opacity:0}}
 
     /* Slider with center focus */
-    .slider{ display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:40px 0; scroll-behavior:smooth; }
+    .slider{ position:relative; display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:40px 15%; scroll-behavior:smooth; }
     .slider::-webkit-scrollbar{display:none;}
-    .slide{ flex:0 0 70%; max-width:800px; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:#fff; box-shadow:var(--shadow);
+    .slide{ flex:0 0 100%; max-width:800px; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:#fff; box-shadow:var(--shadow);
       scroll-snap-align:center; transition:transform .4s ease, opacity .4s ease; }
     .slide img{width:100%;height:100%;object-fit:cover;}
     .slide:not(.active){ transform:scale(0.85); opacity:0.5; }
     .slide.active{ transform:scale(1); opacity:1; box-shadow:0 15px 35px rgba(255,126,182,.4); }
-    @media(max-width:640px){ .slide{flex:0 0 85%;} }
+    @media (max-width: 768px){
+      section{ padding:44px 0; }
+      .timer-pill{ padding:10px 14px; gap:6px; }
+      .hero{ padding:40px 0 56px; }
+      .hero-card{ grid-template-columns:1fr; }
+      .gate{ padding:28px 20px; }
+    }
+    @media(max-width:640px){
+      .slider{ padding:40px 7.5%; }
+    }
 
     /* Dots */
     .dots{ display:flex; gap:8px; justify-content:center; margin:10px 0 0; }
@@ -167,7 +187,7 @@
           </p>
         </div>
         <div class="hero-photo card">
-          <img loading="lazy" decoding="async" src="assets/hero.jpg" alt="Us, smiling together">
+          <img decoding="async" src="assets/hero.jpg" alt="Us, smiling together">
           <div class="hero-badge">1 year with you ✿</div>
         </div>
       </div>
@@ -183,7 +203,7 @@
         <p class="sub thai-letter">ปีแรกรูปคู่เราอาจจะยังไม่เยอะแต่ปีต่อๆไปก็มาถ่ายด้วยกันเยอะๆเลยน้าาา✨</p>
 
         <div class="slider" id="photoSlider">
-          <div class="slide"><img loading="lazy" decoding="async" src="assets/photo1.jpg" alt="Memory 1"></div>
+          <div class="slide active"><img loading="lazy" decoding="async" src="assets/photo1.jpg" alt="Memory 1"></div>
           <div class="slide"><img loading="lazy" decoding="async" src="assets/photo2.jpg" alt="Memory 2"></div>
           <div class="slide"><img loading="lazy" decoding="async" src="assets/photo3.jpg" alt="Memory 3"></div>
           <div class="slide"><img loading="lazy" decoding="async" src="assets/photo4.jpg" alt="Memory 4"></div>
@@ -233,9 +253,9 @@
             <button type="button" data-num="7">7</button>
             <button type="button" data-num="8">8</button>
             <button type="button" data-num="9">9</button>
-            <button type="button" class="clear">⌫</button>
+            <button type="button" class="clear" aria-label="ลบ">⌫</button>
             <button type="button" data-num="0" class="zero">0</button>
-            <button type="button" class="enter">✔</button>
+            <button type="button" class="enter" aria-label="ยืนยัน">✔</button>
           </div>
 
           <div id="gateStatus" class="status" aria-live="polite"></div>
@@ -255,6 +275,13 @@
       const overlay = document.getElementById('intro');
       const countEl = document.getElementById('introCount');
       const msgEl   = document.getElementById('introMsg');
+
+      if(new URLSearchParams(location.search).get('skipIntro') === '1'){
+        overlay.classList.add('hidden');
+        overlay.style.display = 'none';
+        document.body.classList.remove('no-scroll');
+        return;
+      }
 
       const seq = ["3","2","1"];
       let i = 0;
@@ -293,7 +320,6 @@
       if(!textEl || !pill || !heart) return;
 
       function pad2(n){ return String(n).padStart(2,'0'); }
-      function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
       function diffYMDHMS(from, to){
         let y = to.getFullYear() - from.getFullYear();
         let m = to.getMonth() - from.getMonth();
@@ -305,9 +331,7 @@
         if (mm < 0){ mm += 60; hh--; }
         if (hh < 0){ hh += 24; d--; }
         if (d < 0){
-          const y2 = to.getFullYear();
-          const m2 = to.getMonth() - 1;
-          const dim = daysInMonth(y2, (m2+12)%12);
+          const dim = new Date(to.getFullYear(), to.getMonth(), 0).getDate();
           d += dim; m--;
         }
         if (m < 0){ m += 12; y--; }
@@ -323,27 +347,41 @@
       }
 
       function fitFont(){
-        const PADDING_X = 40;
-        const GAP = 10;
-        const maxW = container.clientWidth - 8;
+        const cs = getComputedStyle(pill);
+        const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+                   + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+        const gap = parseFloat(cs.columnGap || cs.gap) || 10;
+        const maxW = container.clientWidth - 4;
 
-        let lo = 14, hi = 64, best = 14;
+        let lo = 10, hi = 64, best = 10;
         for(let k=0;k<10;k++){
           const mid = (lo + hi) / 2;
           pill.style.setProperty('--timer-size', mid + 'px');
-          const total = textEl.scrollWidth + GAP + heart.offsetWidth + PADDING_X;
+          const total = textEl.scrollWidth + gap + heart.offsetWidth + padX;
           if (total <= maxW){ best = mid; lo = mid; } else { hi = mid; }
         }
-        pill.style.setProperty('--timer-size', Math.max(14, Math.min(best, 64)) + 'px');
+        pill.style.setProperty('--timer-size', Math.max(10, Math.min(best, 64)) + 'px');
       }
+
+      let lastLen = 0;
 
       function tick(){
         updateText();
-        requestAnimationFrame(()=> requestAnimationFrame(fitFont));
+        const len = textEl.textContent.length;
+        if (len !== lastLen){
+          lastLen = len;
+          requestAnimationFrame(fitFont);
+        }
       }
 
-      tick();
+      updateText();
+      lastLen = textEl.textContent.length;
+      fitFont();
       setInterval(tick, 1000);
+
+      if (document.fonts && document.fonts.ready){
+        document.fonts.ready.then(()=> fitFont());
+      }
 
       const ro = new ResizeObserver(()=> fitFont());
       ro.observe(document.documentElement);
@@ -354,6 +392,7 @@
     const heartsEl=document.getElementById('hearts');
     const rand=(min,max)=>Math.random()*(max-min)+min;
     function spawnHeart(){
+      if(document.hidden) return;
       const h=document.createElement('div');
       h.className='heart';
       h.style.left=rand(0,100)+'vw';
@@ -369,7 +408,16 @@
     /* Confetti (หัวใจ & ดาว) — ใช้เฉพาะตอนปลดล็อก */
     const confettiCanvas = document.getElementById('confetti');
     const ctx = confettiCanvas.getContext('2d');
-    function resizeConfetti(){ confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; }
+    let confettiW = window.innerWidth;
+    let confettiH = window.innerHeight;
+    function resizeConfetti(){
+      const dpr = window.devicePixelRatio || 1;
+      confettiW = window.innerWidth;
+      confettiH = window.innerHeight;
+      confettiCanvas.width = Math.round(confettiW * dpr);
+      confettiCanvas.height = Math.round(confettiH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
     addEventListener('resize', resizeConfetti); resizeConfetti();
 
     function drawStar(cx, cy, spikes, outerR, innerR, rot=0){
@@ -397,8 +445,8 @@
       const colors = ['#ff7eb6', '#ff9ecb', '#ffd7e8', '#ffc2e1', '#ffffff'];
       for(let i=0;i<count;i++){
         const shape = Math.random() < 0.55 ? 'heart' : 'star';
-        const x = Math.random()*confettiCanvas.width;
-        const y = confettiCanvas.height + Math.random()*60;
+        const x = Math.random()*confettiW;
+        const y = confettiH + Math.random()*60;
         const vx = (Math.random()*2-1) * 1.2;
         const vy = - (2.5 + Math.random()*2.5);
         const size = 6 + Math.random()*10;
@@ -411,7 +459,7 @@
       let last = performance.now();
       function tick(now){
         const dt = now - last; last = now;
-        ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+        ctx.clearRect(0,0,confettiW,confettiH);
         let alive = 0;
         particles.forEach(p=>{
           p.life -= dt; if(p.life<=0) return;
@@ -427,7 +475,7 @@
         });
         ctx.globalAlpha = 1;
         if(alive>0) requestAnimationFrame(tick);
-        else ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+        else ctx.clearRect(0,0,confettiW,confettiH);
       }
       requestAnimationFrame((t)=>{ last=t; tick(t); });
     }
@@ -453,52 +501,103 @@
     const dots = document.querySelectorAll('#pinDots .dot');
     const pad = document.querySelector('.numpad');
     const status = document.getElementById('gateStatus');
+    const gate = document.querySelector('.gate');
     let input = "";
+
+    function pushDigit(num){
+      if(input.length<4){
+        input += num;
+        dots[input.length-1].classList.add('filled');
+      }
+    }
+    function clearDigit(){
+      if(input.length>0){
+        dots[input.length-1].classList.remove('filled');
+        input = input.slice(0,-1);
+      }
+    }
+    function submitPin(){
+      if(input===CONFIG.CODE){
+        status.textContent="Unlocked!"; status.className="status ok";
+        chime(); launchConfetti({duration:1500,count:100});
+        if(CONFIG.REDIRECT){ setTimeout(()=>{ location.href = CONFIG.NEXT_URL; }, 1200); }
+      }else{
+        status.textContent="Wrong code 💭"; status.className="status err";
+        gate.classList.add('shake'); setTimeout(()=>gate.classList.remove('shake'), 400);
+        if(navigator.vibrate) navigator.vibrate(120);
+        input=""; dots.forEach(d=>d.classList.remove('filled'));
+      }
+    }
 
     pad.addEventListener('click',e=>{
       if(e.target.tagName!=="BUTTON") return;
-      const gate = document.querySelector('.gate');
       const num = e.target.dataset.num;
 
       if(num){ // กดตัวเลข
-        if(input.length<4){
-          input += num;
-          dots[input.length-1].classList.add('filled');
-        }
+        pushDigit(num);
       }else if(e.target.classList.contains('clear')){ // ลบตัวท้าย
-        if(input.length>0){
-          dots[input.length-1].classList.remove('filled');
-          input = input.slice(0,-1);
-        }
+        clearDigit();
       }else if(e.target.classList.contains('enter')){ // ตรวจรหัส
-        if(input===CONFIG.CODE){
-          status.textContent="Unlocked!"; status.className="status ok";
-          chime(); launchConfetti({duration:1500,count:100});
-          if(CONFIG.REDIRECT){ setTimeout(()=>{ location.href = CONFIG.NEXT_URL; }, 1200); }
-        }else{
-          status.textContent="Wrong code 💭"; status.className="status err";
-          gate.classList.add('shake'); setTimeout(()=>gate.classList.remove('shake'), 400);
-          if(navigator.vibrate) navigator.vibrate(120);
-          input=""; dots.forEach(d=>d.classList.remove('filled'));
-        }
+        submitPin();
       }
     });
 
-    /* Slider center active */
+    document.addEventListener('keydown', e=>{
+      if(e.ctrlKey || e.metaKey || e.altKey) return;
+      const introEl = document.getElementById('intro');
+      if(introEl && !introEl.classList.contains('hidden')) return;
+      const active = document.activeElement;
+      const tag = active ? active.tagName : '';
+      if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if(e.key >= '0' && e.key <= '9'){
+        pushDigit(e.key);
+      }else if(e.key === 'Backspace'){
+        if(input.length > 0) e.preventDefault();
+        clearDigit();
+      }else if(e.key === 'Enter'){
+        if(active && (tag === 'BUTTON' || tag === 'A') && !pad.contains(active)) return;
+        e.preventDefault();
+        submitPin();
+      }
+    });
+
+    /* Slider center active + pagination dots */
     const slider=document.getElementById('photoSlider');
     const slides=Array.from(slider.querySelectorAll('.slide'));
+    const dotsWrap=document.getElementById('dots');
+    const slideDots=slides.map((sl, idx)=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='dot' + (idx===0 ? ' active' : '');
+      btn.setAttribute('aria-label', `Go to slide ${idx+1}`);
+      btn.addEventListener('click', ()=>{
+        const targetLeft = sl.offsetLeft - (slider.clientWidth - sl.clientWidth) / 2;
+        slider.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      });
+      dotsWrap.appendChild(btn);
+      return btn;
+    });
+
     function updateActive(){
-      let min=Infinity, active=null;
-      slides.forEach(sl=>{
+      const sliderBox = slider.getBoundingClientRect();
+      const sliderCenter = sliderBox.left + sliderBox.width / 2;
+      let min=Infinity, activeIdx=0;
+      slides.forEach((sl, idx)=>{
         const box=sl.getBoundingClientRect();
         const center=box.left+box.width/2;
-        const diff=Math.abs(center-window.innerWidth/2);
-        if(diff<min){min=diff;active=sl;}
+        const diff=Math.abs(center-sliderCenter);
+        if(diff<min){ min=diff; activeIdx=idx; }
       });
-      slides.forEach(sl=>sl.classList.remove('active'));
-      if(active)active.classList.add('active');
+      slides.forEach((sl, idx)=> sl.classList.toggle('active', idx===activeIdx));
+      slideDots.forEach((d, idx)=> d.classList.toggle('active', idx===activeIdx));
     }
-    slider.addEventListener('scroll',()=>requestAnimationFrame(updateActive));
+
+    let scrollRaf=false;
+    slider.addEventListener('scroll',()=>{
+      if(scrollRaf) return;
+      scrollRaf=true;
+      requestAnimationFrame(()=>{ scrollRaf=false; updateActive(); });
+    });
     window.addEventListener('resize',updateActive);
     updateActive();
   </script>

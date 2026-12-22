@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -74,7 +74,7 @@
       <div>
         <h1>03/09/2568</h1>
         <p class="thai-letter">จนถึงวันนี้ก็ครบ 1 ปีแล้ว(เธอน่าจะอ่านมา 3 รอบละ5555) ตั้งแต่วันแรกที่เค้าคบกับเธอจนถึงวันนี้เค้าไม่เคยเสียใจหรือคิดผิดเลยที่เลือกเธอ เพราะตั้งแต่เค้ามีเธอเข้ามามันทำให้เค้ามีเป้าหมายในการใช้ชีวิตชัดขึ้นกว่าเมื่อก่อนอีกนะ ขอบคุณเธอที่ยังอยู่กับเค้าในวันที่เราไม่เข้าใจกัน ขอบคุณเธอที่อยู่กับเค้าค่อยอยู่ข้างๆเค้าในวันที่เค้าไม่สบายใจ อยู่ปลอบเค้า อยู่ฟังเค้าถึงเค้าจะพูดไม่เก่งแต่เธอก็พยายามเข้าใจเค้า ขอบคุณที่ทำให้เค้ายิ้มได้ในทุกๆวันนะ ขอบคุณที่เข้ามาเป็นแสงสว่างในชีวิตเค้า <strong>เค้ารักเธอนะ</strong>🤍</p>
-        <a class="btn" href="next2.html">Back to the first page</a>
+        <a class="btn" href="index.html?skipIntro=1">Back to the first page</a>
       </div>
       <div class="pic"><img src="assets/surprise.jpg" alt="Surprise"></div>
     </div>
@@ -90,6 +90,7 @@
     // simple confetti
     const conf = document.getElementById('confetti');
     function drop(){
+      if(document.hidden) return;
       const n = 12 + Math.floor(Math.random()*10);
       for(let i=0;i<n;i++){
         const el = document.createElement('div');
@@ -99,7 +100,7 @@
         el.style.animationDuration = (6 + Math.random()*4) + 's';
         el.style.animationDelay = (Math.random()*2) + 's';
         conf.appendChild(el);
-        setTimeout(()=> conf.removeChild(el), 11000);
+        setTimeout(()=> el.remove(), 11000);
       }
     }
     drop();
